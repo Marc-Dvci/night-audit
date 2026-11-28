@@ -14,7 +14,7 @@
 **Night Audit checks every night that what you approved, what is running and what you pay for are the same three
 lists, and names whatever appears in only one or two of them.** Every morning, it hands a CTO or an IT manager the short list of what nobody approved, from a server quietly adding to the bill to a former employee who still has access, with evidence an auditor can check.
 
-I test access and change-management controls in IT audits at a bank's technology practice. The control I trust most
+I worked on access and change-management controls in IT audits in the financial sector. The control I trust most
 is the oldest one in accounts payable: an invoice is paid only when the purchase order, the goods receipt and the
 invoice agree. Night Audit runs that three-way match on a cloud account.
 
