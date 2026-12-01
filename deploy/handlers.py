@@ -9,10 +9,12 @@ from __future__ import annotations
 import os
 import shutil
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
 import boto3
+from botocore.config import Config
 from mangum import Mangum
 from nightaudit.api import create_app
 from nightaudit.runner import run_control, run_summary
@@ -24,22 +26,28 @@ RUNS = Path("/tmp/runs")
 CONTROLS = Path("/tmp/controls")
 CONTROL_FILE = os.environ.get("CONTROL_FILE", "aws-account.yaml")
 PREFIX = "nights/"
-_s3 = boto3.client("s3")
+DOWNLOADS = 24
+_s3 = boto3.client("s3", config=Config(max_pool_connections=DOWNLOADS))
 _last_sync = 0.0
 
 
+def _download(key: str, target: Path) -> None:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(_s3.get_object(Bucket=BUCKET, Key=key)["Body"].read())
+
+
 def _download_prefix(prefix: str, dest: Path) -> int:
-    count = 0
+    """Mirror a prefix, files in parallel: a cold start reads every night, and there is one more each day."""
+    wanted: list[tuple[str, Path]] = []
     paginator = _s3.get_paginator("list_objects_v2")
     for page in paginator.paginate(Bucket=BUCKET, Prefix=prefix):
         for obj in page.get("Contents", []):
             target = dest / obj["Key"][len(prefix) :]
-            if target.exists() and target.stat().st_size == obj["Size"]:
-                continue
-            target.parent.mkdir(parents=True, exist_ok=True)
-            _s3.download_file(BUCKET, obj["Key"], str(target))
-            count += 1
-    return count
+            if not target.exists() or target.stat().st_size != obj["Size"]:
+                wanted.append((obj["Key"], target))
+    with ThreadPoolExecutor(max_workers=DOWNLOADS) as pool:
+        list(pool.map(lambda item: _download(*item), wanted))
+    return len(wanted)
 
 
 def _upload_dir(src: Path, prefix: str) -> None:

@@ -54,6 +54,10 @@ function render(): void {
       ${footer(run, src, state.verify)}
     </main>`;
   state.sweep = false;
+  // The strip runs oldest to newest and scrolls inside itself: keep the night being read in view.
+  const strip = root.querySelector<HTMLElement>(".strip");
+  const current = strip?.querySelector<HTMLElement>('[aria-current="date"]');
+  if (strip && current) strip.scrollLeft = current.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2;
   document.title = `Night Audit · ${run.ui.title} · ${dateText(run.run_time)}`;
   writeUrl(state);
   if (state.focus) {
@@ -116,7 +120,8 @@ async function boot(): Promise<void> {
     state.runs = runs;
     src = source(app);
     if (!runs.length) throw new Error("No runs yet. Run a control with: nightaudit run <control.yaml>");
-    const runId = runs.some((r) => r.run_id === wanted.run) ? (wanted.run as string) : runs[0].run_id;
+    // Without a run in the URL, the newest complete night: a bill the cloud has not written yet hides no earlier result.
+    const runId = runs.some((r) => r.run_id === wanted.run) ? (wanted.run as string) : (runs.find((r) => r.complete) ?? runs[0]).run_id;
     // Text is drawn once, in its final font, so nothing moves when the fonts arrive (ui-kit Req 9.2).
     await fonts;
     await loadRun(runId, wanted.region, wanted.open);

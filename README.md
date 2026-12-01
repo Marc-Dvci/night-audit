@@ -181,7 +181,7 @@ Every figure comes from a command in this repository. More in [`docs/RESULTS.md`
 
 | Figure | Command |
 |---|---|
-| 1069 tests: 1066 pass, 3 are the Lean differential tests, which run where `lake` is installed (CI) | `uv run pytest -q` |
+| 1069 tests: 1065 pass on a fresh clone, 3 are the Lean differential tests, which run where `lake` is installed (CI), and 1 reads the lab night's stored run | `uv run pytest -q` |
 | 41 property-based tests, 264 integration tests, 46 browser tests, 271 TypeScript tests | `uv run pytest -m property`, `-m integration`, `-m e2e`; `cd skeleton/web && npx vitest run` |
 | Decision core coverage 96.86 % (lines and branches, nine modules) | `uv run pytest -q -m "not e2e and not live" --cov` |
 | Development casebook 18 of 18 | `uv run python scripts/score_casebook.py --set dev` |

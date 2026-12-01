@@ -34,6 +34,12 @@ SPLIT_WORDS = """(selector) => {
   return split;
 }"""
 
+CURRENT_NIGHT_IN_VIEW = """() => {
+  const strip = document.querySelector('.strip').getBoundingClientRect();
+  const night = document.querySelector('.night[aria-current="date"]').getBoundingClientRect();
+  return night.left >= strip.left - 1 && night.right <= strip.right + 1;
+}"""
+
 
 @pytest.mark.parametrize("width", [360, 390, 768, 1024, 1440])
 def test_no_summary_word_is_broken_and_nothing_scrolls_sideways(
@@ -45,6 +51,26 @@ def test_no_summary_word_is_broken_and_nothing_scrolls_sideways(
         open_page(page, base_url, f"?app=vampires&run={run}")
         assert page.evaluate(SPLIT_WORDS, SUMMARY) == []
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), run
+
+    # Thirty nights, the newest incomplete: the strip scrolls inside itself, and the page opens on the newest complete
+    # night with that night in view.
+    def serve_thirty_nights(route: Any) -> None:
+        response = route.fetch()
+        last = next(r for r in response.json() if r["run_id"] == n.demo[2])
+        unread = {**last, "run_id": "unread", "complete": False, "findings": 0}
+        route.fulfill(response=response, json=[unread, last, *({**last, "run_id": f"older-{i}"} for i in range(28))])
+
+    page.route("**/api/runs", serve_thirty_nights)
+    open_page(page, base_url, "?app=vampires")
+    assert page.locator(".strip li").count() == 30
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "thirty nights"
+    assert page.locator('.night[aria-current="date"]').get_attribute("data-run") == n.demo[2]
+    assert page.evaluate(CURRENT_NIGHT_IN_VIEW)
+    tops = (
+        "new Set([...document.querySelectorAll('.night')].map((e) => Math.round(e.getBoundingClientRect().top))).size"
+    )
+    assert page.evaluate(tops) == 1, "every mark of the strip stands on one line"
+    assert page.locator("#run-select option").first.inner_text().endswith("incomplete")
     page.context.close()
 
 

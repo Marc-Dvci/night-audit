@@ -21,7 +21,7 @@ export function masthead(run: RunResult, apps: AppEntry[], app: AppEntry, runs: 
       : `<span class="mast-app">${esc(app.title)}</span>`;
   const nights = runs.filter((r) => r.control_id === run.control_id);
   const options = nights
-    .map((r) => `<option value="${esc(r.run_id)}"${r.run_id === run.run_id ? " selected" : ""}>${esc(dateText(r.run_time))} · ${r.findings} ${r.findings === 1 ? "finding" : "findings"}</option>`)
+    .map((r) => `<option value="${esc(r.run_id)}"${r.run_id === run.run_id ? " selected" : ""}>${esc(dateText(r.run_time))} · ${r.complete ? `${r.findings} ${r.findings === 1 ? "finding" : "findings"}` : "incomplete"}</option>`)
     .join("");
   const recorded =
     app.mode === "demo" ? `<p class="recorded">Recorded run. Not live data.</p>` : "";

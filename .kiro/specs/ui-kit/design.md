@@ -335,7 +335,7 @@ explanation is a sans paragraph under the columns. The evidence table opens belo
 ### Deep links (Req 5)
 
 `state.ts` reads `app`, `run`, `region`, `open` and writes them back with `history.replaceState` on every change. Rules:
-an unknown `app` is ignored; an unknown `run` falls back to the newest run; a `region` that is not one of the seven codes
+an unknown `app` is ignored; an unknown `run` falls back to the newest complete run; a `region` that is not one of the seven codes
 is dropped; an `open` key that is not a finding of the run is dropped. After the first render with a valid `open`, the row
 is expanded and scrolled into view (instant when reduced motion is set).
 

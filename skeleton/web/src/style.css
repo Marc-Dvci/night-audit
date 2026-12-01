@@ -196,10 +196,11 @@ a { color: var(--phosphor); }
 /* Nights strip ----------------------------------------------------------------------------------------------------- */
 
 .nights { padding: 0 0 2.4rem; }
-.strip { display: flex; gap: 2px; overflow-x: auto; padding: 0.6rem 0 0.2rem; }
+/* Positioned, so the marks' screen-reader text scrolls with the strip and never widens the page. */
+.strip { position: relative; display: flex; gap: 2px; overflow-x: auto; padding: 0.6rem 0 0.2rem; }
 .night {
   display: grid; grid-template-rows: 3.6rem auto auto; justify-items: center; align-items: end; gap: 0.25rem;
-  min-width: 4.6rem; padding: 0.3rem 0.4rem 0.45rem; background: transparent; border: 0; cursor: pointer;
+  min-width: 4.6rem; margin: 0; padding: 0.3rem 0.4rem 0.45rem; background: transparent; border: 0; cursor: pointer;
   font: 12px/1.3 var(--mono); color: var(--bone-dim);
 }
 .strip li:nth-child(odd) .night { background: var(--ink-2); }

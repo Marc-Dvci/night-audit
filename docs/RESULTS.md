@@ -7,7 +7,7 @@ commit `2035d42` plus the working changes that follow it.
 
 | Figure | Value | Command |
 |---|---|---|
-| All tests | 1069 collected: 1066 passed, 3 skipped | `uv run pytest -q` |
+| All tests | 1069 collected: 1065 passed, 4 skipped on a fresh clone (3 Lean differential tests run in CI, 1 reads the lab night's stored run) | `uv run pytest -q` |
 | Skipped | 3, all `-m lean` differential tests, which need the Lean toolchain (`lake`); the `lean` CI job runs them with `NIGHTAUDIT_REQUIRE_LEAN=1` | `uv run pytest -q -ra` |
 | Property-based, integration, browser | 41, 264 and 46 tests (a test can carry more than one marker) | `uv run pytest -m property --collect-only -q`, `-m integration`, `-m e2e` |
 | TypeScript | 271 tests in 5 files | `cd skeleton/web && npx vitest run --sequence.shuffle` |

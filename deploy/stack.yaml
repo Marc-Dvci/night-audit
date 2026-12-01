@@ -109,8 +109,8 @@ Resources:
       Runtime: python3.12
       Architectures: [arm64]
       Handler: handlers.web
-      MemorySize: 512
-      Timeout: 20
+      MemorySize: 1024
+      Timeout: 30
       Role: !GetAtt WebRole.Arn
       Code: {S3Bucket: !Ref CodeBucket, S3Key: !Ref CodeKey}
       Environment:
